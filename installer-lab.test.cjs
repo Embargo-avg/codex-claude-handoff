@@ -27,7 +27,7 @@ test('both apps get only the twelve expected files and rerunning writes nothing'
   a.equal(run(),0)
 })
 
-function upgradeLab(t,installed) {
+function upgradeLab(t,installed,pin) {
   const {home,source,targets}=lab(t)
   for(const target of targets) {
     for(const name of installed) {
@@ -36,16 +36,22 @@ function upgradeLab(t,installed) {
       fs.writeFileSync(file,name+'\r\n')
     }
   }
-  // Pin a miniature LF fixture in a disposable installer so tests never need a real installation.
+  // Replace only the release being tested with the matching miniature LF fixture.
   const script=path.join(home,'install-handoff.cjs')
+  const digest=installed===previous
+    ? '14e2dcbba15a8bc371031ca627a0d577cc6530df332e265e13a5afb8d5695081'
+    : 'c02b67b849ea36d9fb59136251e595ca52f9f9ba76818b0d3be820216f16e51c'
   fs.writeFileSync(script,fs.readFileSync(require.resolve('./install-handoff.cjs'),'utf8')
-    .replace(/const previousDigest='[a-f0-9]+'/,"const previousDigest='14e2dcbba15a8bc371031ca627a0d577cc6530df332e265e13a5afb8d5695081'")
-    .replace(/const v020Digest='[a-f0-9]+'/,"const v020Digest='c02b67b849ea36d9fb59136251e595ca52f9f9ba76818b0d3be820216f16e51c'"))
+    .replace(new RegExp("const "+pin+"='[a-f0-9]+'"),"const "+pin+"='"+digest+"'"))
   return {targets,run:upgrade=>require(script).install(home,source,upgrade)}
 }
-for(const [version,installed] of [['nine files',previous],['0.2.0',names]]) {
+for(const [version,installed,pin] of [
+  ['nine files',previous,'previousDigest'],
+  ['0.2.0',names,'v020Digest'],
+  ['0.2.1',names,'v021Digest']
+]) {
   test(version+' - a pristine previous version requires explicit upgrade and keeps both exact backups',t=>{
-    const {targets,run}=upgradeLab(t,installed)
+    const {targets,run}=upgradeLab(t,installed,pin)
     a.throws(run,/--upgrade/)
     a.equal(run(true),2)
     for(const target of targets) {
@@ -57,7 +63,7 @@ for(const [version,installed] of [['nine files',previous],['0.2.0',names]]) {
     a.equal(run(true),0)
   })
   test(version+' - even explicit upgrade rejects edits before either app changes',t=>{
-    const {targets:[codex,claude],run}=upgradeLab(t,installed)
+    const {targets:[codex,claude],run}=upgradeLab(t,installed,pin)
     const file=path.join(claude,'SKILL.md')
     fs.appendFileSync(file,'keep')
     a.throws(()=>run(true),/Different installed file/)
@@ -65,7 +71,7 @@ for(const [version,installed] of [['nine files',previous],['0.2.0',names]]) {
     a.equal(fs.readFileSync(file,'utf8'),'SKILL.md\r\nkeep')
   })
   test(version+' - a failed second replacement restores both previous copies',t=>{
-    const {targets,run}=upgradeLab(t,installed)
+    const {targets,run}=upgradeLab(t,installed,pin)
     const rename=fs.renameSync
     t.mock.method(fs,'renameSync',(from,to)=>{
       if(to===targets[1] && path.basename(from)==='new') throw Error('simulated failure')

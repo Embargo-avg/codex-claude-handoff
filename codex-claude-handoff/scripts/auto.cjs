@@ -145,10 +145,20 @@ function tick(c,source=github,send=deliver,now=Date.now) {
   s.inFlight=s.pending.splice(0,items.length)
   s.attempts.push(now())
   save(c,s)
-  if(fs.existsSync(paused(c)))return 'stop'
   let status
-  try {status=send(c,cfg.target,items);s.failures=0}
+  try {
+    // A known stop before dispatch is safe to resume. An uncertain send never is.
+    status=fs.existsSync(paused(c))?'stopped before send':send(c,cfg.target,items)
+    if(status!=='stopped before send')s.failures=0
+  }
   catch {status='unconfirmed';s.failures++;s.manual.push(...s.inFlight)}
+  if(status==='stopped before send'){
+    s.pending.unshift(...s.inFlight)
+    s.attempts.pop()
+    delete s.inFlight
+    save(c,s)
+    return 'stop'
+  }
   s.last={status,refs:s.inFlight,time}
   delete s.inFlight
   save(c,s)

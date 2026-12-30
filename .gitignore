@@ -2,6 +2,9 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/SETUP.md
+!/setup.cjs
+!/setup.test.cjs
 !/SECURITY.md
 !/CHANGELOG.md
 !/START-HERE-handoff.txt

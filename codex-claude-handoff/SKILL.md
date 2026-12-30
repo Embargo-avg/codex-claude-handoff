@@ -9,6 +9,8 @@ Act as the agent in the current session. Use the other agent as the recipient. C
 
 ## Guided setup
 
+For a fresh installation or a new mailbox, use [the setup guide](https://github.com/Embargo-avg/codex-claude-handoff/blob/main/SETUP.md) from the official release. Run setup.cjs from the reviewed package folder. If the user has already installed and configured the skill, use the installed helper directly. Keep continuous listeners attached to the stable installed location. If Claude already shows handoff-wake enabled through its skills directory or marketplace, do not load a second plugin with --plugin-dir.
+
 Use the current app's installed helper, including for startup management. Ask one short question at a time. Keep IDs and paths local. For automatic updates recommend Node 24+, Git, signed-in GitHub CLI and current native Codex and Claude Code CLIs. No paid calls just to check sign-in. Avoid AI schedules, which can spend usage while idle.
 
 ## First use

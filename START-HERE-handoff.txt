@@ -1,17 +1,10 @@
 Codex + Claude Code Handoff
 
-1. Extract the ZIP and open the folder containing this file in Codex. Paste this.
+Open your project in Codex or Claude Code on your computer. Paste these two lines.
 
-Review this handoff package. Check for Node.js 24+, Git, GitHub CLI and the Codex and Claude Code command-line apps. Check for Git Bash on Windows. If safe, run node install-handoff.cjs to install the skill for both apps. Show me what it verified. Leave sign-ins, projects and startup alone.
+Please set this up for me in Codex and Claude Code. Walk me through login and ask before creating a private mailbox or enabling AI alerts.
+https://github.com/Embargo-avg/codex-claude-handoff/blob/main/SETUP.md
 
-2. Open a fresh Codex chat in your project and paste this.
-
-Use $codex-claude-handoff to guide me through a new private mailbox for this project. I want automatic updates here and in my existing local Claude Code terminal. Ask one question at a time. Get my OK before sending, enabling AI usage or changing startup. Give me the Claude invitation.
-
-3. From the project folder, after closing the old Claude terminal chat, run this in PowerShell or Bash and pick that same chat.
-
-claude --plugin-dir "$HOME/.claude/skills/codex-claude-handoff" --resume
-
-4. Paste the invitation into Claude. Keep the terminal open. Ask both apps to verify status before testing. A new message can start an AI turn. Empty checks do not. While closed the chat cannot receive alerts. Resume with the same command to catch up.
-
-Use a separate private GitHub repository. Never put sensitive information in messages. Anyone with write access could trigger usage. See README.md for updates, testing and how to stop.
+If your assistant cannot open links, ask it to read SETUP.md in this folder instead.
+Keep passwords and codes out of chat. Use a separate private repository for messages.
+Keep the chosen Claude terminal open. Empty checks use no AI. Real messages may use your subscription.

@@ -15,6 +15,7 @@ const layout={
 }
 const previousDigest='c0616fdc395a73a58ac23cc3be48b44b67e34a2335a1ef90e56460d0b032c10e'
 const v020Digest='e8ec591a2b6d8db91a5a481b3936f5ed4bf54345495621cf819ca4fc0c725783'
+const v021Digest='9cc27077d4ec14ba7d2afc881d99d70bb2dffddd7809606dadc0e0d9809f1f49'
 function digest(files) {
   const hash=createHash('sha256')
   for(const name of [...files.keys()].sort()) {
@@ -69,7 +70,7 @@ function install(home,source,upgrade=false) {
     let entries,installedDigest
     if(exists) {
       entries=directory(path.join(target,'.claude-plugin')) ? layout : previous
-      installedDigest=entries===layout ? verify(target,layout,expected,v020Digest) : verify(target,previous,previousDigest)
+      installedDigest=entries===layout ? verify(target,layout,expected,v020Digest,v021Digest) : verify(target,previous,previousDigest)
       if(installedDigest===expected) continue
     }
     changes.push({base,target,exists,entries,installedDigest})
@@ -119,7 +120,7 @@ if(require.main===module) {
     if(process.argv.length!==2 && !upgrade) throw Error('Usage: node install-handoff.cjs [--upgrade]')
     const count=install(os.homedir(),path.join(__dirname,skill),upgrade)
     console.log('Verified Codex and Claude Code skills. Copies installed or updated: '+count)
-    console.log('Open a fresh Codex chat and ask $codex-claude-handoff to guide you through setup. See README.md for local Claude wake-ups.')
+    console.log('In your current Codex or Claude Code chat, ask "Please use SETUP.md in this folder to finish setting up the handoff."')
   } catch(err) {
     console.error('Installation stopped. '+err.message)
     process.exitCode=1

@@ -2,9 +2,22 @@
 
 Get updates in your chosen Codex chat and an open local Claude Code terminal. A small listener checks a private GitHub mailbox. Only new, eligible messages can trigger an AI turn. The two apps can use different computers. Your code can stay in any project folder, even one without Git.
 
-**Preview 0.2.1** · No extra npm packages · No Claude cloud session required
+**Preview 0.3.0** · No extra npm packages · No Claude cloud session required
 
-## Install in two steps
+## Start with one link
+
+Copy this into **Codex or Claude Code on your computer**. Start in the project you want to use. The assistant can check your tools, install both skills and give you an invitation for the other chat.
+
+```text
+Please set this up for me in Codex and Claude Code. Walk me through login and ask before creating a private mailbox or enabling AI alerts.
+https://github.com/Embargo-avg/codex-claude-handoff/blob/main/SETUP.md
+```
+
+[Open the setup guide](SETUP.md) · [Download the ZIP](https://github.com/Embargo-avg/codex-claude-handoff/archive/refs/heads/main.zip)
+
+The app needs local file and terminal access. Keep the selected Claude terminal open for live updates. Empty checks use no AI. Real updates can use your subscription.
+
+## Manual installation
 
 Before you begin, have a separate **private** GitHub repository with a README for your messages. The public repository contains the software only. Use Node.js 24 or newer, Git, GitHub CLI (`gh`), current native Codex and Claude Code command-line apps, and Git Bash on Windows.
 
@@ -29,7 +42,7 @@ Choose a **separate private GitHub repository** with a README, trusted collabora
 
 **Keep your mailbox private.** Before creating a mailbox branch, sending a message or posting a receipt, the helper checks that GitHub still identifies the exact destination as private. If verification fails, the helper stops. Changing visibility later can expose the entire message history.
 
-**In your project folder**, exit the old Claude Code session before opening it again. Run this and select that existing conversation from the list.
+**In your project folder**, check whether Claude Code already lists handoff-wake as enabled. If so, use `claude --resume` to reopen the chat. Otherwise exit the old session and run the command below to select that existing conversation.
 
 ```sh
 claude --plugin-dir "$HOME/.claude/skills/codex-claude-handoff" --resume
@@ -60,7 +73,7 @@ The listener sends references, not raw mailbox text, to the chat. Your assistant
 
 ## Upgrade or remove
 
-Pause both listeners and exit the plugin-enabled terminal. From a freshly reviewed download run `node install-handoff.cjs --upgrade`. The installer recognizes the original nine-file release and version 0.2.0. It backs up both previous copies outside the skills folders and refuses unrecognized edits. When using the marketplace, update its plugin separately and keep the versions aligned.
+Pause both listeners and exit the plugin-enabled terminal. From a freshly reviewed download run `node install-handoff.cjs --upgrade`. The installer recognizes the original nine-file release, 0.2.0 and 0.2.1. It backs up both previous copies outside the skills folders and refuses unrecognized edits. If a power loss interrupts an upgrade, run the same command again and check both copies. When using the marketplace, update its plugin separately and keep the versions aligned.
 
 To uninstall, ask each app to stop its listener, disable any sign-in shortcut and verify both. Disable the optional plugin and exit Claude. Move the two installed `codex-claude-handoff` folders out of `~/.agents/skills` and `~/.claude/skills`. Mail history remains in your private repository and local cache.
 
@@ -69,7 +82,7 @@ To uninstall, ask each app to stop its listener, disable any sign-in shortcut an
 Run the following offline checks from the extracted folder. They use disposable data. No account, GitHub repository or AI prompts are needed for the Node tests. Windows shortcut checks run only on Windows. Some tests require permission to create local links.
 
 ```sh
-node --test installer-lab.test.cjs codex-claude-handoff/scripts/auto.test.cjs codex-claude-handoff/scripts/mailbox.test.cjs codex-claude-handoff/scripts/startup.test.cjs codex-claude-handoff/scripts/terminal.test.cjs
+node --test setup.test.cjs installer-lab.test.cjs codex-claude-handoff/scripts/auto.test.cjs codex-claude-handoff/scripts/mailbox.test.cjs codex-claude-handoff/scripts/startup.test.cjs codex-claude-handoff/scripts/terminal.test.cjs
 claude plugin validate --strict ./codex-claude-handoff
 claude plugin validate --strict ./.claude-plugin/marketplace.json
 ```

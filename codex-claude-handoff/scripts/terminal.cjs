@@ -76,7 +76,7 @@ function monitor(session,{home=os.homedir(),open=mailbox,source,now=Date.now,emi
       }
       channel??=open(c.repo,c.project,c.role).channel
       const status=tick(channel,source,(ctx,target,items)=>{
-        if(!active()||paused()||target!=='terminal:'+session)throw Error('Session changed.')
+        if(!active()||paused()||target!=='terminal:'+session)return 'stopped before send'
         return deliver(ctx,target,items,undefined,emit)
       },now)
       report(status)

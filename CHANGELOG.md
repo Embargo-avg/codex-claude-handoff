@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.0 preview
+
+- Share SETUP.md with a local Codex or Claude Code chat for guided installation, sign-in checks, optional private mailbox creation and a ready-to-paste invitation.
+- Recognize clean 0.2.1 installations and verify backups before replacing them.
+- Keep undelivered messages pending when a pause arrives immediately before dispatch. Uncertain submissions still require manual review.
+
 ## 0.2.1 preview
 
 - Require a fresh GitHub privacy check before creating a mailbox, sending a message or posting a receipt. A signed-in GitHub CLI is required for writes.

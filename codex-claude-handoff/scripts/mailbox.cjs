@@ -193,7 +193,7 @@ function mailbox(repo,project,role,localTest) {
       if(!exists) requireThat(refs.some(row=>/^ref: refs\/heads\/(?!agent-handoffs-).+\tHEAD$/.test(row)),
         'A regular default branch is required. Ask the owner to initialize this repository with a README first.')
       if(command==='doctor') {
-        if(exists) sync()
+        if(exists) requireThat(!sync().invalid.length,'Manual review required for invalid mailbox changes. Run check.')
         return [git(['--version']),exists?'Mailbox readable. Write access not tested.':'Repository readable. Mailbox not created yet.']
       }
       requireThat(!exists,'Mailbox already exists. Run check.')

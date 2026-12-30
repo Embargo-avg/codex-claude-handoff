@@ -42,6 +42,29 @@ test('file and comment burst is grouped once, pending survives restart and stop'
   poll();poll();a.deepEqual(calls,[['one','two']])
   a.equal(JSON.parse(command(c,'status',[])).last.status,'queued')
 })
+test('stop after a claim keeps the whole unsent burst without consuming a turn',t=>{
+  const {c,start,post,poll,calls}=lab()
+  start()
+  for(let n=0;n<25;n++)post('event '+n)
+  poll()
+  const rename=fs.renameSync
+  let interrupt=true
+  t.mock.method(fs,'renameSync',(from,to)=>{
+    rename(from,to)
+    if(interrupt&&to===path.join(c.dir,'automatic.json')){
+      interrupt=false
+      command(c,'stop',[])
+    }
+  })
+  a.equal(poll(),'stop')
+  const state=JSON.parse(fs.readFileSync(path.join(c.dir,'automatic.json')))
+  a.equal(state.pending.length,25)
+  a.deepEqual([state.attempts,state.manual,calls],[[],[],[]])
+  a.equal(state.inFlight,undefined)
+  fs.unlinkSync(path.join(c.dir,'paused'))
+  poll();poll();poll()
+  a.deepEqual(calls.flat(),Array.from({length:25},(_,n)=>'event '+n))
+})
 test('review, history changes, interrupted claims and repeated failures prevent retries',()=>{
   const {c,start,poll,post,calls,box,fail}=lab()
   start();box.invalid.push('bad');post('ignored');a.throws(poll);box.invalid.pop();poll()
