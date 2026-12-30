@@ -31,11 +31,35 @@ test('reject wrong account, malformed destination and the public package before 
 })
 test('creation uncertainty and unverifiable privacy stop before Git',()=>{
   let opens=0
-  const deps={exec:(_,args)=>{if(args[0]==='api')return 'friend';throw Error('offline')},
-    verify:()=>{throw Error('wrong destination')},open:()=>{opens++}}
+  const deps={exec:(_,args)=>{if(args.includes('user'))return 'friend';throw Error('offline')},open:()=>{opens++}}
   a.throws(()=>prepare(create,deps),/unconfirmed/)
-  a.throws(()=>prepare(join,deps),/wrong destination/)
+  a.throws(()=>prepare(join,deps),/connection/)
   a.equal(opens,0)
+})
+test('one repository check rejects unusable destinations before Git or an invitation',()=>{
+  for(const [change,error] of [
+    [{archived:true,permissions:{push:true}},/archived/],
+    [{disabled:true},/disabled/],
+    [{permissions:{pull:true,push:false}},/write access/],
+    [{private:false,visibility:'public'},/exact private/],
+    [{full_name:'other/demo'},/exact private/]
+  ]){
+    const calls=[]
+    const exec=(app,args)=>{calls.push([app,...args]);return JSON.stringify({...profile,...change})}
+    a.throws(()=>prepare(join,{exec,open:()=>a.fail('Unexpected Git access')}),error)
+    a.deepEqual(calls,[['gh','api','--hostname','github.com','repos/'+repo]])
+  }
+})
+test('existing mailboxes report the limits of read access without trying a write',()=>{
+  for(const permissions of [undefined,{}, {push:true}]){
+    const ops=[]
+    const exec=()=>{ops.push('api');return JSON.stringify({...profile,permissions})}
+    const open=()=>action=>{ops.push(action);return ['git','Mailbox readable. Write access not tested.']}
+    const result=prepare(join,{exec,open})
+    a.deepEqual(ops,['api','doctor'])
+    a.match(result,/^Mailbox readable\. Write access not tested\./)
+    a.match(result,/as Claude Code/)
+  }
 })
 test('private creation, existing mailbox reuse and both invitations with actual local Git',t=>{
   const home=fs.mkdtempSync(path.join(os.tmpdir(),'pair-')),remote=path.join(home,'r.git')
@@ -53,9 +77,10 @@ test('private creation, existing mailbox reuse and both invitations with actual 
     a.equal(args.at(-1),'repos/'+repo)
     return JSON.stringify(profile)
   }
-  const deps={exec:fake,open:(r,p,role)=>mailbox(r,p,role,{home,remote,gh:fake}),
-    verify:(c,cfg)=>require('./codex-claude-handoff/scripts/auto.cjs').github(c,cfg,fake)}
+  const deps={exec:fake,open:(r,p,role)=>mailbox(r,p,role,{home,remote,gh:fake})}
   const first=prepare(create,deps),second=prepare([repo,'art','claude'],deps)
+  a.match(first,/^Mailbox created\./)
+  a.match(second,/^Mailbox readable\. Write access not tested\./)
   a.match(first,/as Claude Code/);a.match(second,/as Codex/)
   a.ok(first.includes(repo)&&first.includes('SETUP.md'))
   a.deepEqual(calls,[['repo','create',repo,'--private','--add-readme']])

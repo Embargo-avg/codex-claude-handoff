@@ -32,14 +32,16 @@ Read the installed `codex-claude-handoff/SKILL.md` for delivery rules. Use the i
 
 If the user has an invitation, use its exact repository and project. Verify that GitHub reports it as private and that the owner is expected. Use the installed helper's `doctor` to confirm the mailbox already exists. Never create a replacement for an invitation.
 
-Otherwise offer one simple choice. Suggest a separate private `SIGNED-IN-USER/agent-mailbox` and a short non-sensitive project name, or use an existing trusted private repository. Explain that all readers see the messages, writers can trigger usage, and a branch called `agent-handoffs-PROJECT` holds messages. Avoid deployment workflows. Never use the public download repository. Get approval for the exact account, repository and branch before writing.
+Stop if GitHub reports an archived or disabled repository or says the signed-in account lacks write access. If GitHub omits permissions, tell the user that write access is unverified. Reading an existing mailbox alone cannot confirm that messages or receipts can be published.
+
+Without an invitation, offer one simple choice. Suggest a separate private `SIGNED-IN-USER/agent-mailbox` and a short non-sensitive project name, or use an existing trusted private repository. Explain that all readers see the messages, writers can trigger usage, and a branch called `agent-handoffs-PROJECT` holds messages. Avoid deployment workflows. Never use the public download repository. Get approval for the exact account, repository and branch before writing.
 
 In the downloaded package folder, substitute confirmed values and the actual role (`codex` or `claude`). Use exactly one command.
 
 - For an approved new personal repository, run `node setup.cjs prepare OWNER/REPO PROJECT ROLE --create-private`.
 - To initialize or reuse a branch in an approved existing private repository, run `node setup.cjs prepare OWNER/REPO PROJECT ROLE`.
 
-If creation is uncertain, stop and check the destination before continuing. Do not retry creation automatically. Existing messages stay intact. Show the user the single invitation the command returns for their other app.
+If creation or verification fails, the repository may already exist. Stop and check the exact destination before continuing. Do not retry creation automatically. Existing messages stay intact. Show the user the single invitation the command returns for their other app.
 
 ### 4. Connect the intended chats
 

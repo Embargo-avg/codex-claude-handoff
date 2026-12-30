@@ -29,7 +29,7 @@ function check(exec=run) {
   }catch{missing.push('Check the Claude Code CLI and its sign-in.')}
   return {owner,missing}
 }
-function prepare(args,{exec=run,verify=github,open=mailbox}={}) {
+function prepare(args,{exec=run,open=mailbox}={}) {
   const [repo,project,role,flag]=args
   if(!(args.length===3||args.length===4&&flag==='--create-private'))throw Error('Expected OWNER/REPO PROJECT codex|claude [--create-private].')
   const c=address(repo,project,role)
@@ -39,14 +39,24 @@ function prepare(args,{exec=run,verify=github,open=mailbox}={}) {
     try{exec('gh',['repo','create',c.repo,'--private','--add-readme'])}
     catch{throw Error('Creation unconfirmed. Check the repository before proceeding. Never retry or use an existing repository automatically.')}
   }
-  // Only access Git after verifying the requested destination. Writes check privacy again.
-  verify({...c,dir:__dirname},{})
+  // Reuse the exact response checked for identity and privacy. Writes check privacy again.
+  let response
+  github({...c,dir:__dirname},{},(app,args)=>{
+    response=exec(app,args)
+    return response
+  })
+  const {archived,disabled,permissions}=JSON.parse(response)
+  if(archived===true)throw Error('This repository is archived. Choose an active private repository.')
+  if(disabled===true)throw Error('This repository is disabled. Choose an active private repository.')
+  if(permissions?.push===false)throw Error('This account lacks write access. Choose a private repository you can write to.')
   const helper=open(c.repo,project,role)
   const [,state]=helper('doctor')
-  if(state==='Repository readable. Mailbox not created yet.') helper('init')
+  const create=state==='Repository readable. Mailbox not created yet.'
+  if(create) helper('init')
   else if(state!=='Mailbox readable. Write access not tested.')throw Error('Check the mailbox manually.')
   const peer=role==='codex'?'Claude Code':'Codex'
-  return 'Mailbox ready. Automatic delivery needs separate consent.\nPaste in '+peer+':\n'+
+  const status=create?'Mailbox created.':state
+  return status+' Automatic delivery needs separate consent.\nPaste in '+peer+':\n'+
     'Help me join the existing private mailbox '+c.repo+' for project '+project+' as '+peer+' in this chat. Follow '+guide+
     ' and check before installing or enabling automatic delivery. Do not send anything yet.'
 }
