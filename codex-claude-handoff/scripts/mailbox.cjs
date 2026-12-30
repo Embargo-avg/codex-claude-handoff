@@ -11,7 +11,7 @@ const slug = /^[a-z][a-z0-9-]{0,47}$/
 const statuses = ['progress','waiting','done','declined']
 const sensitive = body=>/-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_|gh[pousr]_[A-Za-z0-9]{20,}|\b(?:password|secret|api[_-]?key|token)\s*[:=]\s*\S|\bBearer\s+\S+/i.test(body)
 const help = [
-  'Use Node 20 or newer and Git. Use a private GitHub mailbox.',
+  'Use Node 20 or newer and Git. Writes require signed-in GitHub CLI and a private mailbox.',
   'node mailbox.cjs OWNER/REPO PROJECT codex|claude COMMAND',
   'doctor                      Check Git access without publishing',
   'init                        Create a new mailbox once with permission',
@@ -174,6 +174,8 @@ function mailbox(repo,project,role,localTest) {
       ...(base?['-p',base]:[]),'-m',name])
     // Only append a direct child. The exact lease also refuses to recreate a vanished branch.
     requireThat(git(['rev-list','--parents','-1',rev])===(base?rev+' '+base:rev),'Expected a direct append or new root.')
+    // Only offline fixtures can use the file transport. Recheck GitHub at every real write.
+    if(!localTest || localTest.gh) require('./auto.cjs').github(location,{},localTest?.gh)
     if(localTest?.beforePush) localTest.beforePush(branch)
     git(['push','--no-follow-tags','--recurse-submodules=no','--force-with-lease='+branch+':'+(base||''),remote,rev+':'+branch])
     const result=sync()

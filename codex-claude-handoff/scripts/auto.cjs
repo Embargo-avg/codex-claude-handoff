@@ -37,7 +37,8 @@ function github(c,cfg,execute=execFileSync) {
     }catch{throw Error('Check gh sign-in, repository access and connection.')}
   }
   const repo=api('')
-  if(repo.private!==true || repo.full_name?.toLowerCase()!==c.repo || !Number.isSafeInteger(repo.id))
+  if(repo?.private!==true || repo.visibility!=='private' || typeof repo.full_name!=='string' ||
+     repo.full_name.toLowerCase()!==c.repo || !Number.isSafeInteger(repo.id) || repo.id<=0)
     throw Error('Expected the exact private GitHub repository.')
   if(!cfg.pr)return {repoId:repo.id,comments:[]}
   const pages=api('/issues/'+cfg.pr+'/comments?per_page=100',true)

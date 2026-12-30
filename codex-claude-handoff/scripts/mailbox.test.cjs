@@ -24,6 +24,38 @@ function setup(name,empty=false) {
   return {git,c,b,agent,remote,options}
 }
 const sent=lines=>lines[0].split(' ').at(-1)
+test('recheck the exact private destination before init, reports, replies and receipts',()=>{
+  const {git,c,b,agent,options}=setup('privacy')
+  const branch='refs/heads/agent-handoffs-privacy'
+  const snapshot=()=>git('rev-parse',branch)
+  const info={id:5,full_name:repo,private:true,visibility:'private'}
+  let attempts=0
+  options.gh=(app,args)=>{
+    attempts++
+    a.equal(app,'gh')
+    a.deepEqual(args,['api','--hostname','github.com','repos/'+repo])
+    return JSON.stringify(info)
+  }
+  const request=sent(c('send',['request','one'],'hello'))
+  const before=snapshot()
+  info.private=false;info.visibility='public'
+  a.throws(()=>agent('codex','public')('init'),/private GitHub/)
+  a.equal(git('branch','--list','agent-handoffs-public'),'')
+  a.throws(()=>c('send',['report','two'],'private update'),/private GitHub/)
+  a.throws(()=>b('receive',[request]),/private GitHub/)
+  info.private=true;info.visibility='internal'
+  a.throws(()=>b('send',['done','reply',request],'done'),/private GitHub/)
+  info.visibility='private';info.full_name='other/private'
+  a.throws(()=>c('send',['report','two'],'private update'),/private GitHub/)
+  a.equal(attempts,6)
+  options.gh=()=>{throw Error('offline')}
+  a.throws(()=>b('receive',[request]),/gh sign-in/)
+  a.equal(snapshot(),before)
+  a.match(c('check').join(' '),/Awaiting receipt/)
+  options.gh=()=>JSON.stringify({...info,full_name:repo})
+  a.match(b('receive',[request])[0],/Receipt verified/)
+  a.equal(git('rev-list','--count',before+'..'+branch),'1')
+})
 test('an empty repository stays empty until the owner creates a default branch',()=>{
   const {git,c}=setup('empty',true)
   a.throws(()=>c('doctor'),/README first/)

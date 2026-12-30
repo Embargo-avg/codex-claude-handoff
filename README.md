@@ -2,7 +2,7 @@
 
 Get updates in your chosen Codex chat and an open local Claude Code terminal. A small listener checks a private GitHub mailbox. Only new, eligible messages can trigger an AI turn. The two apps can use different computers. Your code can stay in any project folder, even one without Git.
 
-**Preview 0.2.0** · No extra npm packages · No Claude cloud session required
+**Preview 0.2.1** · No extra npm packages · No Claude cloud session required
 
 ## Install in two steps
 
@@ -17,7 +17,7 @@ node install-handoff.cjs
 
 Prefer guided installation? Open the extracted folder in Codex and follow [Start here](START-HERE-handoff.txt).
 
-Sign in to the apps you use. Git needs HTTPS access to your private mailbox. Automatic checks also need GitHub CLI sign-in. The [Claude plugin monitor](https://code.claude.com/docs/en/plugins/components#monitors) is experimental and requires an interactive Claude Code terminal. A standalone desktop chat or a one-off print command cannot receive this kind of notification.
+Sign in to the apps you use. Git needs HTTPS access to your private mailbox. Automatic checks and all mailbox writes also require GitHub CLI sign-in. Check with `gh auth status` and use `gh auth login` if needed. The [Claude plugin monitor](https://code.claude.com/docs/en/plugins/components#monitors) is experimental and requires an interactive Claude Code terminal. A standalone desktop chat or a one-off print command cannot receive this kind of notification.
 
 ## Link your chats
 
@@ -27,7 +27,7 @@ Sign in to the apps you use. Git needs HTTPS access to your private mailbox. Aut
 
 Choose a **separate private GitHub repository** with a README, trusted collaborators only, and no automatic deployments. Never use the public skill repository as your mailbox. Both apps use the same project name. Each project gets a separate branch named `agent-handoffs-PROJECT`. GitHub stores the messages and can identify the sending account.
 
-**Before any manual send or receipt**, verify the mailbox is still private. The automatic listener checks this itself. Manual Git writes can still go through after a visibility change. Ask your assistant to check the exact destination before every push and stop if it cannot confirm privacy.
+**Keep your mailbox private.** Before creating a mailbox branch, sending a message or posting a receipt, the helper checks that GitHub still identifies the exact destination as private. If verification fails, the helper stops. Changing visibility later can expose the entire message history.
 
 **In your project folder**, exit the old Claude Code session before opening it again. Run this and select that existing conversation from the list.
 
@@ -60,7 +60,7 @@ The listener sends references, not raw mailbox text, to the chat. Your assistant
 
 ## Upgrade or remove
 
-Pause both listeners and exit the plugin-enabled terminal. From a freshly reviewed download run `node install-handoff.cjs --upgrade`. The installer recognizes the original nine-file release and saves both previous copies outside the skills folders. It refuses unrecognized edits. When using the marketplace, update its plugin separately and keep the versions aligned.
+Pause both listeners and exit the plugin-enabled terminal. From a freshly reviewed download run `node install-handoff.cjs --upgrade`. The installer recognizes the original nine-file release and version 0.2.0. It backs up both previous copies outside the skills folders and refuses unrecognized edits. When using the marketplace, update its plugin separately and keep the versions aligned.
 
 To uninstall, ask each app to stop its listener, disable any sign-in shortcut and verify both. Disable the optional plugin and exit Claude. Move the two installed `codex-claude-handoff` folders out of `~/.agents/skills` and `~/.claude/skills`. Mail history remains in your private repository and local cache.
 

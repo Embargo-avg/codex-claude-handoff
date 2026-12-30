@@ -14,6 +14,7 @@ const layout={
   scripts:[...previous.scripts,'terminal.cjs','terminal.test.cjs']
 }
 const previousDigest='c0616fdc395a73a58ac23cc3be48b44b67e34a2335a1ef90e56460d0b032c10e'
+const v020Digest='e8ec591a2b6d8db91a5a481b3936f5ed4bf54345495621cf819ca4fc0c725783'
 function digest(files) {
   const hash=createHash('sha256')
   for(const name of [...files.keys()].sort()) {
@@ -51,8 +52,10 @@ function readPackage(root,entries,strict=true) {
   return files
 }
 
-function verify(root,entries,expected) {
-  if(digest(readPackage(root,entries))!==expected) throw Error('Different installed file in '+root+'. Keep your changes and compare the folders manually.')
+function verify(root,entries,...expected) {
+  const actual=digest(readPackage(root,entries))
+  if(!expected.includes(actual)) throw Error('Different installed file in '+root+'. Keep your changes and compare the folders manually.')
+  return actual
 }
 
 function install(home,source,upgrade=false) {
@@ -63,14 +66,13 @@ function install(home,source,upgrade=false) {
   for(const app of ['.agents','.claude']) {
     const base=path.join(home,app), parent=path.join(base,'skills'), target=path.join(parent,skill)
     const exists=directory(base) && directory(parent) && directory(target)
+    let entries,installedDigest
     if(exists) {
-      if(directory(path.join(target,'.claude-plugin'))) {
-        verify(target,layout,expected)
-        continue
-      }
-      verify(target,previous,previousDigest)
+      entries=directory(path.join(target,'.claude-plugin')) ? layout : previous
+      installedDigest=entries===layout ? verify(target,layout,expected,v020Digest) : verify(target,previous,previousDigest)
+      if(installedDigest===expected) continue
     }
-    changes.push({base,target,exists})
+    changes.push({base,target,exists,entries,installedDigest})
   }
   if(!upgrade && changes.some(change=>change.exists)) throw Error('Previous version found. To back it up and update both apps, run node install-handoff.cjs --upgrade')
   // Keep staging and backups outside the skills folders, where apps discover skills.
@@ -88,7 +90,7 @@ function install(home,source,upgrade=false) {
       if(exists) {
         fs.renameSync(target,backup)
         undo.push(()=>fs.renameSync(backup,target))
-        verify(backup,previous,previousDigest)
+        verify(backup,change.entries,change.installedDigest)
       }
       fs.renameSync(stage,target)
       undo.push(()=>fs.renameSync(target,stage))

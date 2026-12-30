@@ -1,6 +1,6 @@
 {
   "name": "handoff-wake",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Wake one opted-in local Claude Code session for private Codex handoffs.",
   "author": {
     "name": "Codex Claude Handoff contributors"

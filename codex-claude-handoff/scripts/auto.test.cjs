@@ -98,7 +98,7 @@ test('strict targets, private repository, pagination and fail closed on mismatch
   for(const args of [[claude],['--new'],[codex,'--comments','-2','friend']])a.throws(()=>options('codex',args))
   a.throws(()=>options('claude',[codex]))
   a.throws(()=>github(c,{},()=>'{"private":false}'))
-  const fake=(_,args)=>args.includes('--slurp')?'[[1],[2]]':'{"private":true,"id":1,"full_name":"example/private"}'
+  const fake=(_,args)=>args.includes('--slurp')?'[[1],[2]]':'{"private":true,"visibility":"private","id":1,"full_name":"example/private"}'
   a.deepEqual(github(c,{pr:'1'},fake).comments,[1,2])
   connect(c,[codex],()=>({repoId:4,comments:[]}))
   a.throws(()=>tick(c,()=>({repoId:5,comments:[]})),/identity/)
