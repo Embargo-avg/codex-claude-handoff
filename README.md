@@ -21,9 +21,9 @@ Sign in to the apps you use. Git needs HTTPS access to your private mailbox. Aut
 
 ## Link your chats
 
-**In a fresh Codex chat**, paste this.
+**In a fresh Codex chat**, type `$` and search for `codex-claude-handoff`. Some versions show the full name `handoff-wake:codex-claude-handoff`. Select the matching skill and paste this.
 
-> Use $codex-claude-handoff to set up a private mailbox for this project. I want updates in this exact Codex chat and my existing local Claude Code terminal. Ask one question at a time. Confirm the destination and usage with me before enabling anything. Give me the exact invitation to paste into Claude.
+> Set up a private mailbox for this project. I want updates in this exact Codex chat and my existing local Claude Code terminal. Ask one question at a time. Confirm the destination and usage with me before enabling anything. Give me the exact invitation to paste into Claude.
 
 Choose a **separate private GitHub repository** with a README, trusted collaborators only, and no automatic deployments. Never use the public skill repository as your mailbox. Both apps use the same project name. Each project gets a separate branch named `agent-handoffs-PROJECT`. GitHub stores the messages and can identify the sending account.
 
