@@ -1,0 +1,35 @@
+{
+  "name": "handoff-wake",
+  "version": "0.2.0",
+  "description": "Wake one opted-in local Claude Code session for private Codex handoffs.",
+  "author": {
+    "name": "Codex Claude Handoff contributors"
+  },
+  "network": {
+    "hosts": [
+      "github.com",
+      "api.github.com"
+    ]
+  },
+  "experimental": {
+    "monitors": [
+      {
+        "name": "inbox",
+        "description": "Receive private Codex handoffs in the linked chat",
+        "command": "node --no-warnings \"${CLAUDE_PLUGIN_ROOT}/scripts/terminal.cjs\""
+      }
+    ]
+  },
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node --no-warnings \"${CLAUDE_PLUGIN_ROOT}/scripts/terminal.cjs\" end"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "codex-claude-handoffs",
+  "metadata": {
+    "description": "Receive private Codex handoffs in a chosen local Claude Code terminal."
+  },
+  "owner": {
+    "name": "Codex Claude Handoff contributors"
+  },
+  "plugins": [
+    {
+      "name": "handoff-wake",
+      "source": "./codex-claude-handoff",
+      "description": "Opt-in private mailbox wake-ups in one local Claude Code terminal."
+    }
+  ]
+}

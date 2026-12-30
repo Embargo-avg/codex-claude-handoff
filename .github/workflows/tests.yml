@@ -1,0 +1,19 @@
+name: Handoff checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test installer-lab.test.cjs codex-claude-handoff/scripts/auto.test.cjs codex-claude-handoff/scripts/mailbox.test.cjs codex-claude-handoff/scripts/startup.test.cjs codex-claude-handoff/scripts/terminal.test.cjs

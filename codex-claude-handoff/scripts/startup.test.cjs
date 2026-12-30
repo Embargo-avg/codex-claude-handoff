@@ -1,0 +1,47 @@
+'use strict'
+const {test}=require('node:test')
+const a=require('node:assert/strict')
+const fs=require('node:fs'), os=require('node:os'), path=require('node:path')
+const {execFileSync}=require('node:child_process')
+const {setTimeout:wait}=require('node:timers/promises')
+const {startup}=require('./startup.cjs')
+const id='a'.repeat(64)
+
+test('invalid startup requests fail before accessing shortcuts',()=>{
+  for(const bad of ['../other',id+'x',id.toUpperCase(),[id]]) a.throws(()=>startup('enable',bad),/Invalid/)
+  a.throws(()=>startup('start',id),/Invalid/)
+  if(process.platform!=='win32') a.throws(()=>startup('status',id),/Windows/)
+  else {
+    a.throws(()=>startup('enable',id,{script:'fixture.cjs'}),/folder/)
+    for(const script of ['fixture.cjs','C:\\bad".cjs','C:\\%PATH%.cjs'])
+      a.throws(()=>startup('enable',id,{folder:os.tmpdir(),script}),/absolute/)
+  }
+})
+test('a disposable Windows shortcut launches only its fixture and protects other links',{skip:process.platform!=='win32'},async t=>{
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'handoff-'))
+  const script=path.join(folder,"Amy's & Lee’s $(exit); trial.cjs")
+  const proof=path.join(folder,'proof')
+  fs.writeFileSync(script,"require('node:fs').writeFileSync(__dirname+'/proof',JSON.stringify(process.argv))")
+  const run=action=>startup(action,id,{folder,script})
+  t.after(()=>{
+    for(const file of fs.readdirSync(folder)) fs.unlinkSync(path.join(folder,file))
+    fs.rmdirSync(folder)
+  })
+  a.match(run('status'),/disabled/)
+  a.match(run('enable'),/enabled/)
+  a.match(run('enable'),/enabled/)
+  a.match(run('status'),/enabled/)
+  const file=path.join(folder,'Codex-Claude-'+id+'.lnk')
+  const shell=path.join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe')
+  execFileSync(shell,['-NoProfile','-NonInteractive','-Command','Start-Process -WindowStyle Hidden -FilePath $env:TEST_LINK'],
+    {env:{...process.env,TEST_LINK:file},windowsHide:true,timeout:15000})
+  for(let n=0;n<100&&!fs.existsSync(proof);n++) await wait(100)
+  a.deepEqual(JSON.parse(fs.readFileSync(proof,'utf8')),[process.execPath,script,'--service',id])
+  const original=fs.readFileSync(file)
+  for(const action of ['enable','disable','status'])
+    a.throws(()=>startup(action,id,{folder}),/conflicting/)
+  a.deepEqual(fs.readFileSync(file),original)
+  a.match(run('disable'),/disabled/)
+  a.match(run('disable'),/disabled/)
+  a.equal(fs.existsSync(file),false)
+})

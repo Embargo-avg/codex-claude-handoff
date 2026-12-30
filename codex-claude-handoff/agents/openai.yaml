@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex and Claude Code Handoff"
+  short_description: "Set up private handoffs and optional automatic chat alerts"
+  default_prompt: "Use $codex-claude-handoff to guide me through setup or check my project mailbox. Ask before sending or enabling automatic delivery."
